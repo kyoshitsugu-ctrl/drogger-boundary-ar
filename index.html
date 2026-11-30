@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; connect-src 'self' https: data: blob:;" />
+  <title>Drogger 境界線 WebAR（メモリ安全版）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { overflow: hidden; background: #000; font-family: sans-serif; color: #fff; }
+    #camera {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      object-fit: cover; z-index: 1;
+    }
+    #ar-canvas {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: 2; pointer-events: none;
+    }
+    #ui-top {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10;
+      background: rgba(0, 0, 0, 0.72); padding: 10px; border-radius: 8px;
+      font-size: 12px; line-height: 1.5;
+    }
+    .status-badge {
+      display: inline-block; padding: 2px 6px; border-radius: 4px;
+      font-weight: bold; background: #2e7d32; margin-right: 6px;
+    }
+    #ui-bottom {
+      position: fixed; bottom: 12px; left: 10px; right: 10px; z-index: 10;
+      background: rgba(0, 0, 0, 0.8); padding: 10px; border-radius: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    select, input[type="file"], button {
+      background: #222; color: #fff; border: 1px solid #555;
+      padding: 6px 8px; border-radius: 6px; font-size: 12px;
+    }
+    button.primary { background: #1976d2; border-color: #1976d2; font-weight: bold; }
+    button.danger { background: #b71c1c; border-color: #ef5350; font-weight: bold; }
+    input[type="range"] { flex: 1; min-width: 100px; }
+    #start-overlay {
+      position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.88);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; padding: 20px; text-align: center;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <div id="start-overlay">
+    <h2>境界線 WebAR ビューア</h2>
+    <p style="font-size:13px; color:#ccc;">
+      データは端末ブラウザのメモリ上のみで処理し、外部送信や永続保存は行いません。<br>
+      Drogger GPSの「擬似ロケーション」をONにして開始してください。
+    </p>
+    <button id="btn-start" class="primary" style="padding: 12px 24px; font-size: 16px;">ARを開始する</button>
+  </div>
+
+  <video id="camera" autoplay playsinline muted></video>
+  <canvas id="ar-canvas"></canvas>
+
+  <div id="ui-top">
+    <div>
+      <span id="gps-status" class="status-badge">測位待機中</span>
+      <span id="acc-text">精度: -- m</span>
+      <span id="enc-text" style="margin-left:8px; color:#90caf9;">文字コード: --</span>
+    </div>
+    <div id="coord-text">現在地(XY): X=-- / Y=--</div>
+    <div id="heading-text">方位角: --° (補正: 0.0°) | 点数: 0</div>
+  </div>
+
+  <div id="ui-bottom">
+    <div class="row">
+      <select id="zone-select">
+        <option value="1">1系</option>
+        <option value="2" selected>2系 (九州・沖縄)</option>
+        <option value="3">3系</option>
+        <option value="4">4系</option>
+        <option value="5">5系</option>
+        <option value="6">6系</option>
+        <option value="7">7系</option>
+        <option value="8">8系</option>
+        <option value="9">9系</option>
+        <option value="10">10系</option>
+      </select>
+      <input type="file" id="data-file" accept=".csv,.txt,.sim" />
+      <button id="btn-demo">仮データ</button>
