@@ -285,7 +285,7 @@ function rebuildBoundaryMesh() {
     cap.position.set(p.vec.x, 1.5, p.vec.z);
     boundaryGroup.add(cap);
 
-    const label = createTextSprite(p.name, 'rgba(180,20,20,0.85)', '#fff',34);
+    const label = createTextSprite(p.name, 'rgba(180,20,20,0.85)', '#fff',40);
     label.position.set(p.vec.x, 1.95, p.vec.z);
     boundaryGroup.add(label);
   });
@@ -321,7 +321,7 @@ function rebuildBoundaryMesh() {
       boundaryGroup.add(new THREE.Mesh(wallGeo, wallMat));
 
       const dist = Math.hypot(pB.x - pA.x, pB.y - pA.y);
-      const distSprite = createTextSprite(`${dist.toFixed(2)}m`, 'rgba(15,60,120,0.85)', '#ffeb3b', 30);
+      const distSprite = createTextSprite(`${dist.toFixed(2)}m`, 'rgba(15,60,120,0.85)', '#ffeb3b', 36);
       distSprite.position.set((p1.x + p2.x) / 2, 1.35, (p1.z + p2.z) / 2);
       boundaryGroup.add(distSprite);
     }
