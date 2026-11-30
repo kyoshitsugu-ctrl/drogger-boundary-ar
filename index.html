@@ -297,10 +297,11 @@ function rebuildBoundaryMesh() {
     });
 
     const count = pts3D.length;
-    for (let i = 0; i < count; i++) {
+    const edgeCount = count === 2 ? 1 : count - 1;
+    for (let i = 0; i < edgeCount; i++) {
       const pA = pts3D[i];
-      const pB = pts3D[(i + 1) % count];
-      const p1 = pA.vec;
+      const pB = pts3D[i + 1];
+         const p1 = pA.vec;
       const p2 = pB.vec;
 
       const lineGeo = new THREE.BufferGeometry().setFromPoints([
