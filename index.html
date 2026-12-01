@@ -385,16 +385,16 @@ function rebuildBoundaryMesh() {
       const lineGeo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(p1.x, 0.05, p1.z),
         new THREE.Vector3(p2.x, 0.05, p2.z),
-        new THREE.Vector3(p2.x, 1.0, p2.z),
-        new THREE.Vector3(p1.x, 1.0, p1.z),
+        new THREE.Vector3(p2.x, 0.5, p2.z),
+        new THREE.Vector3(p1.x, 0.5, p1.z),
         new THREE.Vector3(p1.x, 0.05, p1.z)
       ]);
       boundaryGroup.add(new THREE.Line(lineGeo, lineMat));
 
       const wallGeo = new THREE.BufferGeometry();
       const vertices = new Float32Array([
-        p1.x, 0.0, p1.z, p2.x, 0.0, p2.z, p2.x, 1.0, p2.z,
-        p1.x, 0.0, p1.z, p2.x, 1.0, p2.z, p1.x, 1.0, p1.z
+        p1.x, 0.0, p1.z, p2.x, 0.0, p2.z, p2.x, 0.5, p2.z,
+        p1.x, 0.0, p1.z, p2.x, 0.5, p2.z, p1.x, 0.5, p1.z
       ]);
       wallGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
       boundaryGroup.add(new THREE.Mesh(wallGeo, wallMat));
