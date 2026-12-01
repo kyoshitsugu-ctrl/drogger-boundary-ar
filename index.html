@@ -430,33 +430,83 @@ function updateCameraRotation() {
 }
 
 function parseBoundaryText(text) {
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-  const simaPoints = [];
-  const csvPoints = [];
+  const points = [];
+  const lines = text.split(/\r?\n/);
 
-  lines.forEach((line, idx) => {
-    const cols = line.split(',').map(c => c.trim());
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    // カンマまたはタブ区切りに対応
+    const cols = line.split(/[,\t]/).map((c) => c.trim());
+
+    // 1. SIMA形式: A01,点番,点名,X,Y,Z
     if (cols[0] === 'A01' && cols.length >= 5) {
+      const ptNo = cols[1] || '';
+      const ptName = cols[2] || '';
       const x = parseFloat(cols[3]);
       const y = parseFloat(cols[4]);
-      const z = cols[5] ? parseFloat(cols[5]) : 0;
-      if (!isNaN(x) && !isNaN(y)) {
-        simaPoints.push({ name: cols[1] || `A${idx}`, x, y, z });
-      }
-      return;
-    }
-    if (cols.length >= 3 && !/^[A-Z]\d{2}$/.test(cols[0])) {
-      const x = parseFloat(cols[1]);
-      const y = parseFloat(cols[2]);
-      const z = cols[3] ? parseFloat(cols[3]) : 0;
-      if (idx === 0 && (isNaN(x) || isNaN(y))) return;
-      if (!isNaN(x) && !isNaN(y)) {
-        csvPoints.push({ name: cols[0] || `P${idx}`, x, y, z });
-      }
-    }
-  });
+      const z = cols.length >= 6 && cols[5] !== '' ? parseFloat(cols[5]) : 0;
 
-  return simaPoints.length > 0 ? simaPoints : csvPoints;
+      if (!Number.isNaN(x) && !Number.isNaN(y)) {
+        const name = ptName || ptNo || `P${points.length + 1}`;
+        points.push({
+          name,
+          ptNo,
+          ptName,
+          x,
+          y,
+          z: Number.isNaN(z) ? 0 : z
+        });
+      }
+      continue;
+    }
+
+    // ヘッダー行やコメント行をスキップ
+    if (
+      line.startsWith('#') ||
+      line.startsWith('//') ||
+      /点番|点名|X座標|Y座標/i.test(line)
+    ) {
+      continue;
+    }
+
+    // 2. CSV形式の対応
+    // パターンA: 点番,点名,X,Y,(Z)  -> 4列以上で cols[2], cols[3] が数値
+    // パターンB: 点名,X,Y,(Z)       -> 3列以上で cols[1], cols[2] が数値
+    let ptNo = '';
+    let ptName = '';
+    let x = NaN;
+    let y = NaN;
+    let z = 0;
+
+    if (cols.length >= 4 && !Number.isNaN(parseFloat(cols[2])) && !Number.isNaN(parseFloat(cols[3]))) {
+      ptNo = cols[0] || '';
+      ptName = cols[1] || '';
+      x = parseFloat(cols[2]);
+      y = parseFloat(cols[3]);
+      z = cols.length >= 5 && cols[4] !== '' ? parseFloat(cols[4]) : 0;
+    } else if (cols.length >= 3 && !Number.isNaN(parseFloat(cols[1])) && !Number.isNaN(parseFloat(cols[2]))) {
+      ptName = cols[0] || '';
+      x = parseFloat(cols[1]);
+      y = parseFloat(cols[2]);
+      z = cols.length >= 4 && cols[3] !== '' ? parseFloat(cols[3]) : 0;
+    }
+
+    if (!Number.isNaN(x) && !Number.isNaN(y)) {
+      const name = ptName || ptNo || `P${points.length + 1}`;
+      points.push({
+        name,
+        ptNo,
+        ptName,
+        x,
+        y,
+        z: Number.isNaN(z) ? 0 : z
+      });
+    }
+  }
+
+  return points;
 }
 
 document.getElementById('data-file').addEventListener('change', (e) => {
