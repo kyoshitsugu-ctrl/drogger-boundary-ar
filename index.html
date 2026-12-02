@@ -546,8 +546,8 @@ function rebuildBoundaryMesh() {
 
     const bgColor = isSelected ? 'rgba(211, 47, 47, 0.95)' : 'rgba(90, 15, 15, 0.78)';
     const textColor = isSelected ? '#fff59d' : '#ffffff';
-    const fontSize = isSelected ? 48 : 38;
-    const scaleFactor = isSelected ? 0.0034 : 0.0027;
+    const fontSize = isSelected ? 64 : 52;
+    const scaleFactor = isSelected ? 0.0046 : 0.0038;
 
     const label = createTextSprite(p.name, bgColor, textColor, fontSize, scaleFactor);
     label.position.set(p.vec.x, labelY, p.vec.z);
